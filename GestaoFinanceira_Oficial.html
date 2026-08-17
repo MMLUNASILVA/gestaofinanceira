@@ -1,0 +1,1105 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestão Financeira</title>
+    <style>
+        :root {
+            --text: #ebeff0;
+            --background: #0b1213;
+            --primary: #9dcdd6;
+            --secondary: #267282;
+            --accent: #2dbbd7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* HEADER / NAVEGAÇÃO */
+        header {
+            background: linear-gradient(135deg, var(--secondary), #1a5561);
+            padding: 20px 0 0 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        header h1 {
+            text-align: center;
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .nav-tabs button {
+            padding: 12px 30px;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tabs button:hover {
+            background: rgba(45, 187, 215, 0.3);
+        }
+
+        .nav-tabs button.active {
+            background: var(--background);
+            color: var(--accent);
+            border-top: 3px solid var(--accent);
+        }
+
+        /* CONTEÚDO PRINCIPAL */
+        main {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* FORMULÁRIOS */
+        .form-container {
+            background: linear-gradient(145deg, #131e20, #0f1a1c);
+            border: 1px solid var(--secondary);
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 700px;
+            margin: 0 auto;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-container h2 {
+            color: var(--accent);
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            text-align: center;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--secondary);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--primary);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--secondary);
+            border-radius: 8px;
+            background: rgba(11, 18, 19, 0.8);
+            color: var(--text);
+            font-size: 1rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 10px rgba(45, 187, 215, 0.2);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .comment-field {
+            display: none;
+            margin-top: 10px;
+        }
+
+        .comment-field.visible {
+            display: block;
+        }
+
+        .btn-save {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--accent), var(--secondary));
+            color: var(--text);
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 25px;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(45, 187, 215, 0.4);
+        }
+
+        .btn-save:active {
+            transform: translateY(0);
+        }
+
+        /* DASHBOARD */
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: linear-gradient(145deg, #131e20, #0f1a1c);
+            border: 1px solid var(--secondary);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            color: var(--primary);
+            font-size: 1rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .card.receitas .value { color: #4cdf8b; }
+        .card.despesas .value { color: #ff6b6b; }
+        .card.saldo .value { color: var(--accent); }
+
+        /* SEÇÕES DE GRÁFICOS */
+        .chart-section {
+            background: linear-gradient(145deg, #131e20, #0f1a1c);
+            border: 1px solid var(--secondary);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .chart-section h3 {
+            color: var(--accent);
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .year-filter {
+            padding: 8px 15px;
+            border: 1px solid var(--secondary);
+            border-radius: 6px;
+            background: rgba(11, 18, 19, 0.8);
+            color: var(--text);
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .year-filter:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 300px;
+            position: relative;
+        }
+
+        .chart-bar-container {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 250px;
+            padding: 10px 0;
+            border-bottom: 2px solid var(--secondary);
+            position: relative;
+        }
+
+        .chart-bar-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            max-width: 80px;
+        }
+
+        .chart-bar {
+            width: 35px;
+            background: linear-gradient(180deg, var(--accent), var(--secondary));
+            border-radius: 4px 4px 0 0;
+            transition: height 0.5s ease;
+            position: relative;
+            min-height: 2px;
+        }
+
+        .chart-bar.receita {
+            background: linear-gradient(180deg, #4cdf8b, #2a8f55);
+        }
+
+        .chart-bar.despesa {
+            background: linear-gradient(180deg, #ff6b6b, #c0392b);
+        }
+
+        .chart-bar-value {
+            font-size: 0.7rem;
+            color: var(--primary);
+            margin-bottom: 5px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .chart-bar-label {
+            margin-top: 8px;
+            font-size: 0.75rem;
+            color: var(--primary);
+            text-align: center;
+        }
+
+        .chart-dual-bars {
+            display: flex;
+            gap: 4px;
+            align-items: flex-end;
+        }
+
+        .chart-dual-bars .chart-bar {
+            width: 25px;
+        }
+
+        .chart-legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--primary);
+        }
+
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+        }
+
+        .legend-color.receita { background: #4cdf8b; }
+        .legend-color.despesa { background: #ff6b6b; }
+
+        /* TABELA */
+        .table-section {
+            background: linear-gradient(145deg, #131e20, #0f1a1c);
+            border: 1px solid var(--secondary);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+        }
+
+        .table-section h3 {
+            color: var(--accent);
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        table thead {
+            background: var(--secondary);
+        }
+
+        table th {
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        table td {
+            padding: 10px 15px;
+            border-bottom: 1px solid rgba(38, 114, 130, 0.3);
+            font-size: 0.9rem;
+        }
+
+        table tbody tr:hover {
+            background: rgba(45, 187, 215, 0.05);
+        }
+
+        table select {
+            padding: 6px 10px;
+            border: 1px solid var(--secondary);
+            border-radius: 4px;
+            background: rgba(11, 18, 19, 0.8);
+            color: var(--text);
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .status-pago {
+            color: #4cdf8b;
+            font-weight: 600;
+        }
+
+        .status-pendente {
+            color: #ff6b6b;
+            font-weight: 600;
+        }
+
+        /* BOTÃO DOWNLOAD */
+        .btn-download {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 25px;
+            background: linear-gradient(135deg, var(--secondary), #1a5561);
+            color: var(--text);
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 25px;
+        }
+
+        .btn-download:hover {
+            background: linear-gradient(135deg, var(--accent), var(--secondary));
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(45, 187, 215, 0.3);
+        }
+
+        /* MENSAGENS */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 15px 25px;
+            background: var(--secondary);
+            color: var(--text);
+            border-radius: 8px;
+            border-left: 4px solid var(--accent);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transform: translateX(400px);
+            transition: transform 0.4s ease;
+            z-index: 9999;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        /* EMPTY STATE */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--primary);
+            opacity: 0.7;
+        }
+
+        .empty-state p {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        /* RESPONSIVO */
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .nav-tabs button {
+                padding: 10px 15px;
+                font-size: 0.85rem;
+            }
+            header h1 {
+                font-size: 1.4rem;
+            }
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+            .chart-dual-bars .chart-bar {
+                width: 18px;
+            }
+            .chart-bar {
+                width: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER COM NAVEGAÇÃO -->
+    <header>
+        <h1>💰 Sistema de Gestão Financeira</h1>
+        <nav class="nav-tabs">
+            <button class="active" onclick="switchTab('despesas')">📋 Cadastro de Despesas</button>
+            <button onclick="switchTab('receitas')">💵 Cadastro de Receitas</button>
+            <button onclick="switchTab('dashboard')">📊 Dashboard Gerencial</button>
+        </nav>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main>
+        <!-- GUIA 1: CADASTRO DE DESPESAS -->
+        <div id="tab-despesas" class="tab-content active">
+            <div class="form-container">
+                <h2>📋 Cadastro de Despesas</h2>
+                <form id="form-despesa" onsubmit="salvarDespesa(event)">
+                    <div class="form-group">
+                        <label for="desc-despesa">Descrição da Despesa</label>
+                        <input type="text" id="desc-despesa" placeholder="Descreva a despesa..." required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="valor-despesa">Valor (R$)</label>
+                            <input type="number" id="valor-despesa" placeholder="0,00" step="0.01" min="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="tipo-despesa">Tipo de Despesa</label>
+                            <select id="tipo-despesa" required>
+                                <option value="">Selecione...</option>
+                                <option value="Fixa">Fixa</option>
+                                <option value="Variável">Variável</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="vencimento-despesa">Data de Vencimento</label>
+                            <input type="date" id="vencimento-despesa" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="pagamento-despesa">Data de Pagamento</label>
+                            <input type="date" id="pagamento-despesa">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="categoria-despesa">Categoria</label>
+                        <select id="categoria-despesa" required onchange="toggleComentarioDespesa()">
+                            <option value="">Selecione...</option>
+                            <option value="Aluguel">Aluguel</option>
+                            <option value="Energia Elétrica">Energia Elétrica</option>
+                            <option value="Internet">Internet</option>
+                            <option value="Telefonia Móvel">Telefonia Móvel</option>
+                            <option value="Transporte">Transporte</option>
+                            <option value="Alimentação">Alimentação</option>
+                            <option value="Vestiário">Vestiário</option>
+                            <option value="Lazer">Lazer</option>
+                            <option value="Outro">Outro - Adicionar Comentário</option>
+                        </select>
+                    </div>
+                    <div id="comentario-despesa-container" class="comment-field">
+                        <div class="form-group">
+                            <label for="comentario-despesa">Comentário</label>
+                            <textarea id="comentario-despesa" placeholder="Descreva a categoria..."></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-save">💾 Salvar Despesa</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- GUIA 2: CADASTRO DE RECEITAS -->
+        <div id="tab-receitas" class="tab-content">
+            <div class="form-container">
+                <h2>💵 Cadastro de Receitas</h2>
+                <form id="form-receita" onsubmit="salvarReceita(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="valor-receita">Valor (R$)</label>
+                            <input type="number" id="valor-receita" placeholder="0,00" step="0.01" min="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="data-receita">Data de Recebimento</label>
+                            <input type="date" id="data-receita" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="descricao-receita">Descrição da Receita</label>
+                        <select id="descricao-receita" required onchange="toggleComentarioReceita()">
+                            <option value="">Selecione...</option>
+                            <option value="Adiantamento Quinzenal">Adiantamento Quinzenal</option>
+                            <option value="Mensal">Mensal</option>
+                            <option value="Bônus">Bônus</option>
+                            <option value="PPR">PPR</option>
+                            <option value="Férias">Férias</option>
+                            <option value="Outro">Outro - Adicionar Comentário</option>
+                        </select>
+                    </div>
+                    <div id="comentario-receita-container" class="comment-field">
+                        <div class="form-group">
+                            <label for="comentario-receita">Comentário</label>
+                            <textarea id="comentario-receita" placeholder="Descreva a receita..."></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-save">💾 Salvar Receita</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- GUIA 3: DASHBOARD -->
+        <div id="tab-dashboard" class="tab-content">
+            <!-- CARDS RESUMO -->
+            <div class="cards-container">
+                <div class="card receitas">
+                    <h3>Total Receitas</h3>
+                    <div class="value" id="total-receitas">R$ 0,00</div>
+                </div>
+                <div class="card despesas">
+                    <h3>Total Despesas</h3>
+                    <div class="value" id="total-despesas">R$ 0,00</div>
+                </div>
+                <div class="card saldo">
+                    <h3>Saldo Acumulado</h3>
+                    <div class="value" id="saldo-acumulado">R$ 0,00</div>
+                </div>
+            </div>
+
+            <!-- BOTÃO DOWNLOAD CSV -->
+            <button class="btn-download" onclick="downloadCSV()">⬇️ Download Dados em CSV</button>
+
+            <!-- GRÁFICO RECEITAS -->
+            <div class="chart-section">
+                <div class="chart-header">
+                    <h3>📈 Receitas por Mês</h3>
+                    <select class="year-filter" id="ano-receitas" onchange="renderChartReceitas()"></select>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-bar-container" id="chart-receitas"></div>
+                </div>
+            </div>
+
+            <!-- GRÁFICO DESPESAS -->
+            <div class="chart-section">
+                <div class="chart-header">
+                    <h3>📉 Despesas por Mês</h3>
+                    <select class="year-filter" id="ano-despesas" onchange="renderChartDespesas()"></select>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-bar-container" id="chart-despesas"></div>
+                </div>
+            </div>
+
+            <!-- GRÁFICO COMPARATIVO -->
+            <div class="chart-section">
+                <div class="chart-header">
+                    <h3>📊 Comparativo Receitas x Despesas</h3>
+                    <select class="year-filter" id="ano-comparativo" onchange="renderChartComparativo()"></select>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-bar-container" id="chart-comparativo"></div>
+                </div>
+                <div class="chart-legend">
+                    <div class="legend-item">
+                        <div class="legend-color receita"></div>
+                        <span>Receitas</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color despesa"></div>
+                        <span>Despesas</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABELA DE DESPESAS -->
+            <div class="table-section">
+                <h3>📋 Controle de Despesas</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Descrição</th>
+                            <th>Valor</th>
+                            <th>Vencimento</th>
+                            <th>Pagamento</th>
+                            <th>Tipo</th>
+                            <th>Categoria</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-despesas-body">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- TOAST NOTIFICAÇÃO -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ==========================================
+        // GERENCIAMENTO DE DADOS - LOCALSTORAGE
+        // ==========================================
+
+        function getDespesas() {
+            const data = localStorage.getItem('gestao_despesas');
+            return data ? JSON.parse(data) : [];
+        }
+
+        function setDespesas(despesas) {
+            localStorage.setItem('gestao_despesas', JSON.stringify(despesas));
+        }
+
+        function getReceitas() {
+            const data = localStorage.getItem('gestao_receitas');
+            return data ? JSON.parse(data) : [];
+        }
+
+        function setReceitas(receitas) {
+            localStorage.setItem('gestao_receitas', JSON.stringify(receitas));
+        }
+
+        // ==========================================
+        // NAVEGAÇÃO ENTRE GUIAS
+        // ==========================================
+
+        function switchTab(tab) {
+            // Remover classes ativas
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-tabs button').forEach(el => el.classList.remove('active'));
+
+            // Ativar guia selecionada
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            const buttons = document.querySelectorAll('.nav-tabs button');
+            const tabIndex = { 'despesas': 0, 'receitas': 1, 'dashboard': 2 };
+            buttons[tabIndex[tab]].classList.add('active');
+
+            // Atualizar dashboard se necessário
+            if (tab === 'dashboard') {
+                atualizarDashboard();
+            }
+        }
+
+        // ==========================================
+        // TOGGLE CAMPOS DE COMENTÁRIO
+        // ==========================================
+
+        function toggleComentarioDespesa() {
+            const select = document.getElementById('categoria-despesa');
+            const container = document.getElementById('comentario-despesa-container');
+            if (select.value === 'Outro') {
+                container.classList.add('visible');
+            } else {
+                container.classList.remove('visible');
+                document.getElementById('comentario-despesa').value = '';
+            }
+        }
+
+        function toggleComentarioReceita() {
+            const select = document.getElementById('descricao-receita');
+            const container = document.getElementById('comentario-receita-container');
+            if (select.value === 'Outro') {
+                container.classList.add('visible');
+            } else {
+                container.classList.remove('visible');
+                document.getElementById('comentario-receita').value = '';
+            }
+        }
+
+        // ==========================================
+        // SALVAR DESPESA
+        // ==========================================
+
+        function salvarDespesa(event) {
+            event.preventDefault();
+
+            const despesa = {
+                id: Date.now(),
+                descricao: document.getElementById('desc-despesa').value.trim(),
+                valor: parseFloat(document.getElementById('valor-despesa').value),
+                vencimento: document.getElementById('vencimento-despesa').value,
+                pagamento: document.getElementById('pagamento-despesa').value || null,
+                tipo: document.getElementById('tipo-despesa').value,
+                categoria: document.getElementById('categoria-despesa').value,
+                comentario: document.getElementById('comentario-despesa').value.trim(),
+                status: document.getElementById('pagamento-despesa').value ? 'Pago' : 'Pendente'
+            };
+
+            const despesas = getDespesas();
+            despesas.push(despesa);
+            setDespesas(despesas);
+
+            document.getElementById('form-despesa').reset();
+            document.getElementById('comentario-despesa-container').classList.remove('visible');
+
+            showToast('✅ Despesa salva com sucesso!');
+        }
+
+        // ==========================================
+        // SALVAR RECEITA
+        // ==========================================
+
+        function salvarReceita(event) {
+            event.preventDefault();
+
+            const receita = {
+                id: Date.now(),
+                valor: parseFloat(document.getElementById('valor-receita').value),
+                dataRecebimento: document.getElementById('data-receita').value,
+                descricao: document.getElementById('descricao-receita').value,
+                comentario: document.getElementById('comentario-receita').value.trim()
+            };
+
+            const receitas = getReceitas();
+            receitas.push(receita);
+            setReceitas(receitas);
+
+            document.getElementById('form-receita').reset();
+            document.getElementById('comentario-receita-container').classList.remove('visible');
+
+            showToast('✅ Receita salva com sucesso!');
+        }
+
+        // ==========================================
+        // DASHBOARD
+        // ==========================================
+
+        function atualizarDashboard() {
+            atualizarCards();
+            preencherFiltrosAno();
+            renderChartReceitas();
+            renderChartDespesas();
+            renderChartComparativo();
+            renderTabelaDespesas();
+        }
+
+        function atualizarCards() {
+            const receitas = getReceitas();
+            const despesas = getDespesas();
+
+            const totalReceitas = receitas.reduce((sum, r) => sum + r.valor, 0);
+            const totalDespesas = despesas.reduce((sum, d) => sum + d.valor, 0);
+            const saldo = totalReceitas - totalDespesas;
+
+            document.getElementById('total-receitas').textContent = formatarMoeda(totalReceitas);
+            document.getElementById('total-despesas').textContent = formatarMoeda(totalDespesas);
+            document.getElementById('saldo-acumulado').textContent = formatarMoeda(saldo);
+        }
+
+        function getAnos() {
+            const receitas = getReceitas();
+            const despesas = getDespesas();
+            const anos = new Set();
+
+            receitas.forEach(r => {
+                if (r.dataRecebimento) anos.add(new Date(r.dataRecebimento).getFullYear());
+            });
+            despesas.forEach(d => {
+                if (d.vencimento) anos.add(new Date(d.vencimento).getFullYear());
+            });
+
+            if (anos.size === 0) anos.add(new Date().getFullYear());
+            return [...anos].sort((a, b) => b - a);
+        }
+
+        function preencherFiltrosAno() {
+            const anos = getAnos();
+            const selects = ['ano-receitas', 'ano-despesas', 'ano-comparativo'];
+
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                const valorAtual = select.value;
+                select.innerHTML = '';
+                anos.forEach(ano => {
+                    const option = document.createElement('option');
+                    option.value = ano;
+                    option.textContent = ano;
+                    select.appendChild(option);
+                });
+                if (valorAtual && anos.includes(parseInt(valorAtual))) {
+                    select.value = valorAtual;
+                }
+            });
+        }
+
+        const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+
+        function agruparPorMes(items, campoData, ano) {
+            const resultado = new Array(12).fill(0);
+            items.forEach(item => {
+                const data = new Date(item[campoData]);
+                if (data.getFullYear() === parseInt(ano)) {
+                    resultado[data.getMonth()] += item.valor;
+                }
+            });
+            return resultado;
+        }
+
+        function renderChart(containerId, dados, classe) {
+            const container = document.getElementById(containerId);
+            const maxVal = Math.max(...dados, 1);
+
+            let html = '';
+            dados.forEach((valor, index) => {
+                const altura = (valor / maxVal) * 220;
+                html += `
+                    <div class="chart-bar-group">
+                        <div class="chart-bar-value">${valor > 0 ? formatarMoedaCurta(valor) : ''}</div>
+                        <div class="chart-bar ${classe}" style="height: ${Math.max(altura, 2)}px;"></div>
+                        <div class="chart-bar-label">${MESES[index]}</div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function renderChartReceitas() {
+            const ano = document.getElementById('ano-receitas').value;
+            const receitas = getReceitas();
+            const dados = agruparPorMes(receitas, 'dataRecebimento', ano);
+            renderChart('chart-receitas', dados, 'receita');
+        }
+
+        function renderChartDespesas() {
+            const ano = document.getElementById('ano-despesas').value;
+            const despesas = getDespesas();
+            const dados = agruparPorMes(despesas, 'vencimento', ano);
+            renderChart('chart-despesas', dados, 'despesa');
+        }
+
+        function renderChartComparativo() {
+            const ano = document.getElementById('ano-comparativo').value;
+            const receitas = getReceitas();
+            const despesas = getDespesas();
+            const dadosReceitas = agruparPorMes(receitas, 'dataRecebimento', ano);
+            const dadosDespesas = agruparPorMes(despesas, 'vencimento', ano);
+
+            const container = document.getElementById('chart-comparativo');
+            const maxVal = Math.max(...dadosReceitas, ...dadosDespesas, 1);
+
+            let html = '';
+            for (let i = 0; i < 12; i++) {
+                const alturaReceita = (dadosReceitas[i] / maxVal) * 220;
+                const alturaDespesa = (dadosDespesas[i] / maxVal) * 220;
+                html += `
+                    <div class="chart-bar-group">
+                        <div class="chart-dual-bars">
+                            <div style="display:flex;flex-direction:column;align-items:center;">
+                                <div class="chart-bar-value">${dadosReceitas[i] > 0 ? formatarMoedaCurta(dadosReceitas[i]) : ''}</div>
+                                <div class="chart-bar receita" style="height: ${Math.max(alturaReceita, 2)}px;"></div>
+                            </div>
+                            <div style="display:flex;flex-direction:column;align-items:center;">
+                                <div class="chart-bar-value">${dadosDespesas[i] > 0 ? formatarMoedaCurta(dadosDespesas[i]) : ''}</div>
+                                <div class="chart-bar despesa" style="height: ${Math.max(alturaDespesa, 2)}px;"></div>
+                            </div>
+                        </div>
+                        <div class="chart-bar-label">${MESES[i]}</div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // ==========================================
+        // TABELA DE DESPESAS
+        // ==========================================
+
+        function renderTabelaDespesas() {
+            const despesas = getDespesas();
+            const tbody = document.getElementById('tabela-despesas-body');
+
+            if (despesas.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state"><p>Nenhuma despesa cadastrada</p></td></tr>';
+                return;
+            }
+
+            let html = '';
+            despesas.forEach((despesa, index) => {
+                const statusClass = despesa.status === 'Pago' ? 'status-pago' : 'status-pendente';
+                html += `
+                    <tr>
+                        <td>${despesa.descricao}</td>
+                        <td>${formatarMoeda(despesa.valor)}</td>
+                        <td>${formatarData(despesa.vencimento)}</td>
+                        <td>${despesa.pagamento ? formatarData(despesa.pagamento) : '-'}</td>
+                        <td>${despesa.tipo}</td>
+                        <td>${despesa.categoria}${despesa.comentario ? ' (' + despesa.comentario + ')' : ''}</td>
+                        <td>
+                            <select class="${statusClass}" onchange="alterarStatus(${index}, this.value, this)">
+                                <option value="Pendente" ${despesa.status === 'Pendente' ? 'selected' : ''}>Pendente</option>
+                                <option value="Pago" ${despesa.status === 'Pago' ? 'selected' : ''}>Pago</option>
+                            </select>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+        }
+
+        function alterarStatus(index, novoStatus, selectElement) {
+            const despesas = getDespesas();
+            despesas[index].status = novoStatus;
+            setDespesas(despesas);
+
+            // Atualizar classe visual
+            selectElement.className = novoStatus === 'Pago' ? 'status-pago' : 'status-pendente';
+            showToast(`Status alterado para: ${novoStatus}`);
+        }
+
+        // ==========================================
+        // DOWNLOAD CSV
+        // ==========================================
+
+        function downloadCSV() {
+            const despesas = getDespesas();
+            const receitas = getReceitas();
+
+            let csv = '\uFEFF'; // BOM para UTF-8
+
+            // Cabeçalho Despesas
+            csv += 'DESPESAS\n';
+            csv += 'Descrição;Valor;Vencimento;Pagamento;Tipo;Categoria;Comentário;Status\n';
+            despesas.forEach(d => {
+                csv += `${d.descricao};${d.valor.toFixed(2).replace('.', ',')};${formatarData(d.vencimento)};${d.pagamento ? formatarData(d.pagamento) : ''};${d.tipo};${d.categoria};${d.comentario || ''};${d.status}\n`;
+            });
+
+            csv += '\n\nRECEITAS\n';
+            csv += 'Descrição;Valor;Data Recebimento;Comentário\n';
+            receitas.forEach(r => {
+                csv += `${r.descricao};${r.valor.toFixed(2).replace('.', ',')};${formatarData(r.dataRecebimento)};${r.comentario || ''}\n`;
+            });
+
+            // Criar download
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `gestao_financeira_${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+
+            showToast('📁 Arquivo CSV gerado com sucesso!');
+        }
+
+        // ==========================================
+        // UTILITÁRIOS
+        // ==========================================
+
+        function formatarMoeda(valor) {
+            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function formatarMoedaCurta(valor) {
+            if (valor >= 1000) {
+                return 'R$' + (valor / 1000).toFixed(1) + 'k';
+            }
+            return 'R$' + valor.toFixed(0);
+        }
+
+        function formatarData(dataStr) {
+            if (!dataStr) return '';
+            const partes = dataStr.split('-');
+            return `${partes[2]}/${partes[1]}/${partes[0]}`;
+        }
+
+        function showToast(mensagem) {
+            const toast = document.getElementById('toast');
+            toast.textContent = mensagem;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // ==========================================
+        // INICIALIZAÇÃO
+        // ==========================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Verificar integridade do localStorage
+            try {
+                getDespesas();
+                getReceitas();
+            } catch (e) {
+                localStorage.setItem('gestao_despesas', '[]');
+                localStorage.setItem('gestao_receitas', '[]');
+            }
+        });
+    </script>
+</body>
+</html>
+
